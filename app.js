@@ -745,7 +745,7 @@ function renderBarChart(containerId, data, colors) {
 }
 
 function renderFamilyStatusChart(records) {
-  const keys = ['經濟困難', '居住環境不佳', '隔代教養', '新住民家庭', '照顧者高齡', '照顧者疾病'];
+  const keys = ['經濟困難', '居住環境不佳', '隔代教養', '新住民家庭', '照顧者高齡', '照顧者疾病', '非直系親屬照顧'];
   const data = keys.map(k => ({ label: k, count: records.filter(r => r.familyStatus?.includes(k)).length }));
   const colors = [
     'linear-gradient(90deg, #f59e0b, #fbbf24)',
