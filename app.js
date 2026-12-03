@@ -453,6 +453,7 @@ async function fetchFromSheets() {
       '團隊': 'teamName',
       '個案標號': 'familyId',
       '關懷組別': 'group',
+      '關懷對象姓名': 'group',
       '月份': 'month',
       '本月關懷': 'visited',
       '家庭狀況': 'familyStatus',
@@ -465,6 +466,7 @@ async function fetchFromSheets() {
     return rows.map((row, idx) => {
       const rec = { id: 'sheets-' + idx };
       Object.entries(colMap).forEach(([zh, en]) => {
+        if (row[zh] === undefined && rec[en] !== undefined) return;
         let val = row[zh] || '';
         if (en === 'month') {
           val = formatMonth(val);
@@ -754,6 +756,7 @@ function renderFamilyStatusChart(records) {
     'linear-gradient(90deg, #10b981, #34d399)',
     'linear-gradient(90deg, #f43f5e, #fb7185)',
     'linear-gradient(90deg, #06b6d4, #22d3ee)',
+    'linear-gradient(90deg, #ec4899, #f472b6)',
   ];
   renderBarChart('chart-family-status', data, colors);
 }
@@ -943,7 +946,7 @@ function formatDate(iso) {
 // EXPORT CSV
 // ===========================
 function exportCSV() {
-  const headers = ['提交日期', '月份', '服事夥伴姓名', '英文姓名', '團隊', '個案標號', '關懷組別', '本月關懷', '家庭狀況', '兒童狀況', '關懷態度', '互動情況', '需要協助', '備註'];
+  const headers = ['提交日期', '月份', '服事夥伴姓名', '英文姓名', '團隊', '個案標號', '關懷對象姓名', '本月關懷', '家庭狀況', '兒童狀況', '關懷態度', '互動情況', '需要協助', '備註'];
   const rows = state.records.map(r => [
     formatDate(r.submittedAt),
     formatMonth(r.month),
