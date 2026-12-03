@@ -594,6 +594,11 @@ select.field-input {
   color: var(--text-primary);
 }
 
+.other-input-wrap {
+  margin-top: var(--space-2xs);
+  animation: fadeIn 0.2s ease-out;
+}
+
 .radio-group {
   display: grid;
   grid-template-columns: 1fr 1fr;

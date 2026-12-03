@@ -346,6 +346,31 @@ function prevStep(current) {
   if (current > 1) goToStep(current - 1);
 }
 
+function toggleOtherStatusInput(type) {
+  const cb = document.getElementById(`${type}-status-other-cb`);
+  const wrap = document.getElementById(`${type}-status-other-wrap`);
+  const input = document.getElementById(`${type}-status-other-text`);
+  if (!cb || !wrap) return;
+
+  if (cb.checked) {
+    wrap.style.display = 'block';
+    if (input) input.focus();
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+function collectStatusValues(type) {
+  const checked = Array.from(document.querySelectorAll(`#${type}-status-checks input:checked`));
+  const otherText = document.getElementById(`${type}-status-other-text`)?.value.trim() || '';
+  return checked.map(input => {
+    if (input.value === '__other__') {
+      return otherText ? `其他：${otherText}` : '其他';
+    }
+    return input.value;
+  });
+}
+
 function selectScale(el) {
   document.querySelectorAll('.scale-item').forEach(s => s.classList.remove('selected'));
   el.classList.add('selected');
@@ -363,8 +388,8 @@ async function submitForm() {
   if (!familyId) return showToast('請選擇或填寫個案標號', 'error');
 
   // Collect data
-  const familyStatus = Array.from(document.querySelectorAll('#family-status-checks input:checked')).map(i => i.value);
-  const childStatus = Array.from(document.querySelectorAll('#child-status-checks input:checked')).map(i => i.value);
+  const familyStatus = collectStatusValues('family');
+  const childStatus = collectStatusValues('child');
   const interaction = document.querySelector('input[name="interaction"]:checked')?.value || '';
   const needsHelp = document.querySelector('input[name="needs-help"]:checked')?.value || '';
 
@@ -412,6 +437,12 @@ function resetForm() {
   document.getElementById('f-group').value = '';
   document.getElementById('f-notes').value = '';
   document.querySelectorAll('#family-status-checks input, #child-status-checks input').forEach(i => i.checked = false);
+  ['family', 'child'].forEach(type => {
+    const otherWrap = document.getElementById(`${type}-status-other-wrap`);
+    const otherInput = document.getElementById(`${type}-status-other-text`);
+    if (otherWrap) otherWrap.style.display = 'none';
+    if (otherInput) otherInput.value = '';
+  });
   document.querySelectorAll('input[name="visited"], input[name="interaction"], input[name="needs-help"]').forEach(i => i.checked = false);
   document.querySelectorAll('.scale-item').forEach(s => s.classList.remove('selected'));
   state.selectedAttitude = '';
@@ -746,9 +777,20 @@ function renderBarChart(containerId, data, colors) {
     }).join('');
 }
 
+function countStatusOption(records, field, key) {
+  return records.filter(r => {
+    const list = r[field];
+    if (!Array.isArray(list)) return false;
+    if (key === '其他') {
+      return list.some(item => item === '其他' || item.startsWith('其他：'));
+    }
+    return list.includes(key);
+  }).length;
+}
+
 function renderFamilyStatusChart(records) {
-  const keys = ['經濟困難', '居住環境不佳', '隔代教養', '新住民家庭', '照顧者高齡', '照顧者疾病', '非直系親屬照顧'];
-  const data = keys.map(k => ({ label: k, count: records.filter(r => r.familyStatus?.includes(k)).length }));
+  const keys = ['經濟困難', '居住環境不佳', '隔代教養', '新住民家庭', '照顧者高齡', '照顧者疾病', '非直系親屬照顧', '其他'];
+  const data = keys.map(k => ({ label: k, count: countStatusOption(records, 'familyStatus', k) }));
   const colors = [
     'linear-gradient(90deg, #f59e0b, #fbbf24)',
     'linear-gradient(90deg, #3b82f6, #60a5fa)',
@@ -757,13 +799,14 @@ function renderFamilyStatusChart(records) {
     'linear-gradient(90deg, #f43f5e, #fb7185)',
     'linear-gradient(90deg, #06b6d4, #22d3ee)',
     'linear-gradient(90deg, #ec4899, #f472b6)',
+    'linear-gradient(90deg, #6366f1, #818cf8)',
   ];
   renderBarChart('chart-family-status', data, colors);
 }
 
 function renderChildStatusChart(records) {
-  const keys = ['課業學習落後', '同儕人際疏離', '家庭氣氛緊張', '情緒起伏', '壓抑', '行為常規偏差'];
-  const data = keys.map(k => ({ label: k, count: records.filter(r => r.childStatus?.includes(k)).length }));
+  const keys = ['課業學習落後', '同儕人際疏離', '家庭氣氛緊張', '情緒起伏', '壓抑', '行為常規偏差', '其他'];
+  const data = keys.map(k => ({ label: k, count: countStatusOption(records, 'childStatus', k) }));
   const colors = [
     'linear-gradient(90deg, #38bdf8, #7dd3fc)',
     'linear-gradient(90deg, #2dd4bf, #5eead4)',
@@ -771,6 +814,7 @@ function renderChildStatusChart(records) {
     'linear-gradient(90deg, #f43f5e, #fb7185)',
     'linear-gradient(90deg, #a855f7, #c084fc)',
     'linear-gradient(90deg, #eab308, #fde047)',
+    'linear-gradient(90deg, #6366f1, #818cf8)',
   ];
   renderBarChart('chart-child-status', data, colors);
 }

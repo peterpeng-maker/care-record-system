@@ -11,7 +11,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <link rel="stylesheet" href="style.css?v=20261002-3" />
+  <link rel="stylesheet" href="style.css?v=20261203-1" />
 </head>
 <body>
   <!-- App Container -->
@@ -169,6 +169,10 @@
               <label class="checkbox-item"><input type="checkbox" value="照顧者高齡" /><span>🧓 照顧者高齡</span></label>
               <label class="checkbox-item"><input type="checkbox" value="照顧者疾病" /><span>🏥 照顧者疾病</span></label>
               <label class="checkbox-item"><input type="checkbox" value="非直系親屬照顧" /><span>👩‍🦱 非直系親屬照顧</span></label>
+              <label class="checkbox-item"><input type="checkbox" id="family-status-other-cb" value="__other__" onchange="toggleOtherStatusInput('family')" /><span>✏️ 其他</span></label>
+            </div>
+            <div id="family-status-other-wrap" class="other-input-wrap" style="display:none;">
+              <input type="text" id="family-status-other-text" class="field-input" placeholder="請手動輸入其他關懷家庭狀況..." />
             </div>
           </div>
           <div class="field-group">
@@ -180,6 +184,10 @@
               <label class="checkbox-item"><input type="checkbox" value="情緒起伏" /><span>🌊 情緒起伏</span></label>
               <label class="checkbox-item"><input type="checkbox" value="壓抑" /><span>😶 壓抑</span></label>
               <label class="checkbox-item"><input type="checkbox" value="行為常規偏差" /><span>⚠️ 行為常規偏差</span></label>
+              <label class="checkbox-item"><input type="checkbox" id="child-status-other-cb" value="__other__" onchange="toggleOtherStatusInput('child')" /><span>✏️ 其他</span></label>
+            </div>
+            <div id="child-status-other-wrap" class="other-input-wrap" style="display:none;">
+              <input type="text" id="child-status-other-text" class="field-input" placeholder="請手動輸入其他兒童教育及心理狀況..." />
             </div>
           </div>
           <div class="step-nav">
@@ -510,6 +518,6 @@
   <!-- Toast -->
   <div id="toast" class="toast"></div>
 
-  <script src="app.js?v=20261002-3"></script>
+  <script src="app.js?v=20261203-1"></script>
 </body>
 </html>
